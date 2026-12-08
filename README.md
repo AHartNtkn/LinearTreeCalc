@@ -1,5 +1,25 @@
 # LinearTreeCalc
 
+The [shared-dispatch proposals](proposals/shared-dispatch.md) implement full native tree computation with **three primitive roles**. The nine-rule table has **162 literal positions**, down from 222 in Selected 37, and needs at most two constructor tests per match. A seven-rule alternative removes the distributor test at the cost of a larger right side. The earlier Strict 20 and Strict 21 options remain on the [calculus-only Pareto frontier](calculus_frontier.csv).
+
+```sh
+python3 search_structure.py --output calculus_frontier.csv
+python3 search_structure.py --new-only --max-rules 9 --improve-on selected37
+```
+
+The search synthesizes routing and distribution equations in Z3, checks their native induction cases, and compares expanded primitive tables. The [proposal](proposals/shared-dispatch.md) gives all nine clauses, the forwarding transformation, mathematical guarantees, proof scope, and reproduction commands.
+
+## Minimum total literal count
+
+The [eight verified minimum-cost candidates](minimum_literals.csv) tie at **162** across the 1,789 searched tables. Four also attain the best secondary coordinates among those ties. For the wider class of finite balanced linear Δ/application calculi, the global minimum is even and lies between **24 and 162**, inclusive. The [global candidate generator and lower-bound argument](proposals/literal-minimum.md) cover every possible minimizer in that class, including presentations with overlapping rules. The [24-literal candidate list](proposals/literal-tier-24.csv) represents the first unresolved tier in 156 rows.
+
+```sh
+python3 search_structure.py --min-total --output minimum_literals.csv
+python3 literal_candidates.py --total 24 --limit 1
+```
+
+## Earlier five-role proposals
+
 [Erased-first 37](proposals/erased-first-37.md) is an eleven-rule successor to Selected 37. It improves **117 of the 133 catalog coordinates and ties the other 16**. The primitive table is smaller, the copier uses fewer contractions on every native input, and all three compiled programs are smaller and execute every measured example in fewer contractions.
 
 | Measure | Selected 37 | Erased-first 37 |
@@ -19,12 +39,12 @@ The same two changes strictly improve the separate 31-, 29-, 27- and 25-literal 
 
 ### Pareto frontiers
 
-- [Calculus catalog](frontier.csv) contains every default option, including dominated alternatives. The search compared 36 eleven-rule kernels and their optional refinements, with at most three inspected constructors per input pattern and at most 15 primitive rules. Of 756 configurations, 169 are nondominated on the structural and recurrence coordinates (`static_pareto`), and 426 on the full vector including heap measurements (`pareto`).
+- [Earlier combined catalog](frontier.csv) contains every default option, including dominated alternatives. The search compared 36 eleven-rule kernels and their optional refinements, with at most three inspected constructors per input pattern and at most 15 primitive rules. Of 756 configurations, 169 are nondominated on the structural and recurrence coordinates (`static_pareto`), and 426 on the full vector including heap measurements (`pareto`).
 - [Compiler workload frontier](workload_frontier.csv) compares these options with the archived 720 compiler/basis choices on their shared measures. There are 85 size-frontier labels among 1,476 sized entries and 23 execution-frontier labels among 852 measured entries. These workload measures omit primitive rule count and table size. The file contains the union of the two fronts. An empty execution flag means the entry lacks execution measurements.
 
 All objectives are minimized. One option dominates another when it is no worse in every coordinate and strictly better in at least one. Equal vectors retain their labels, including when a named parent also has an archived benchmark ID. The [search description](synthesis/README.md) defines the coordinates, the bounded grammar and the preservation argument.
 
-## Using the search
+## Using the earlier distributor-specialization search
 
 Requires Python 3.10+ and the `z3` executable on PATH. The search reads the bundled research ZIP automatically. The recorded run used Python 3.10.12 and Z3 4.8.12.
 
