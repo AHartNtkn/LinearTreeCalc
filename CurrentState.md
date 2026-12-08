@@ -1,3 +1,7 @@
+# Historical eleven-rule baseline
+
+The original release is described below. The [current SAT/SMT search and results](README.md) include a [new eleven-rule proposal](proposals/erased-first-37.md) and separate experiments with variable rule counts. The [Pareto catalog](frontier.csv) includes the named baselines and the new options.
+
 The automated investigation found further improvements. It also showed that **minimizing the largest rewrite rule is insufficient**: a smaller rule can require larger programs and more reductions to perform the same computation.
 
 The useful results are now three alternatives:
@@ -6,12 +10,7 @@ The useful results are now three alternatives:
 - **Selected 37:** a copier costing exactly \(3\nu+4\) reductions, independent of tree shape, and the best implemented equality program among the tested candidates.
 - **Balanced 31:** smaller primitive rules and shallower pattern matching, while retaining the same syntax, normal forms, confluence, and computational completeness.
 
-The complete definitions, proofs, search programs, implementations, and results are available here:
-
-- :chatgpt-content-reference{index="5"}[automated_tree_calculus_search.md](sandbox:/workspace/scratch/3dd795d18d3c/automated_tree_calculus_search.md)
-- automated_tree_calculus_research.zip[automated_tree_calculus_research.zip](sandbox:/workspace/scratch/3dd795d18d3c/automated_tree_calculus_research.zip)
-- :chatgpt-content-reference{index="7"}[README_automated_calculus.md](sandbox:/workspace/scratch/3dd795d18d3c/README_automated_calculus.md)
-- :chatgpt-content-reference{index="8"}[verification_automated_results.json](sandbox:/workspace/scratch/3dd795d18d3c/verification_automated_results.json)
+The [mathematical report](automated_tree_calculus_search.md), [research archive](automated_tree_calculus_research.zip), and [reproduction guide](README_automated_calculus.md) contain the original definitions, proofs and saved runs.
 
 ## 1. What improved
 

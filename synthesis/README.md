@@ -1,0 +1,48 @@
+# Searching primitive rules with SAT/SMT
+
+The search starts from an eleven-rule kernel with checked symbolic cases for G and an eraser with three literal K rules. For a native operand v the target laws are the chosen kernel's distribution law and structural erasure, written `K_r v →* r` in the original orientation and `D(v,r) →* r` in the reversed orientation. Coefficients, including the retained value `r`, can be arbitrary terms.
+
+## Eleven-rule changes
+
+For each of the nine archived kernels the generator tries the original and reversed erasure orientations, each with either nested or packed erasures in the case-analysis rules. Reversal moves the erased operand to the captured field. Its leaf rule makes `F(L,L)` an exact one-step identity on any term. The generator constructs the corresponding native constant and Boolean projections, recompiles using that basis, and replays the distribution and adapter proofs against the new literal rules. Replacing an identity in a proposed adapter is a candidate-generation operation. Exact endpoint replay decides acceptance.
+
+Packing folds a pair of nested erasures into a single erasure of a fork. The fork rule must recover the original RHS in exactly one symbolic contraction. The generator packs every Q clause outside the copy, substitution and distribution proof traces. This preserves those exact costs and allows both K and G to be refined subsequently. In Selected 37 all three Q clauses qualify.
+
+For the nine baseline inputs these choices give 36 kernels at eleven rules each. Reversal changes the interpretation of literal programs. The basis-specific compiler supplies the new projections so the same source programs can be compared. The [complete Erased-first 37 proposal](../proposals/erased-first-37.md) gives the calculus, all-input cost formulas and its constant-function tradeoff.
+
+## Candidate grammar and solver
+
+Read constructors of a native input in preorder, left child first. A word over L, S and F determines a pattern with a distinct variable in every remaining hole. Expanding the next hole refines one case into three. For example, expanding the K fork case gives these three rules. The index on K is its retained argument.
+
+```text
+K_r F(L,y)         → K_r y
+K_r F(Sx,y)        → K_(K_r x) y
+K_r F(F(x,x'),y)   → K_(K_(K_r x) x') y
+```
+
+To generate each right side, specialize the parent's case derivation on the inspected constructors. Replay its maximal initial sequence of primitive reductions, stopping at the first induction hypothesis on an unknown subtree. The output at that point becomes the right side. Replaying the rest checks the exact law endpoint, verifies one recursive use per hole, and computes the remaining administrative reductions and allocations. The search checks that the primitive transfers each parameter exactly once and that its literal right side costs at most the sum of the old right sides it replaces.
+
+Z3 receives a Boolean variable per candidate clause. Each maximal preorder observation must have exactly one selected prefix for its operator. That exact-cover constraint partitions **all finite native inputs**, since a deeper subtree only instantiates holes. Both K and G share an integer rule-count budget. An RHS cap excludes oversized clauses. A copy bound introduces integer costs for proper subtrees, equating each cost to the chosen clause's overhead plus the costs of its holes. Equal children contribute twice. The program decodes every feasible model, blocks its selected cover, and continues to UNSAT. It independently walks both prefix trees to check each decoded cover. This permits exact Pareto comparisons with nonadditive heap measurements after synthesis. Z3 also supports solver-native Pareto optimization for objectives available directly in a model. [Z3 optimization guide](https://microsoft.github.io/z3guide/docs/optimization/combiningobjectives/)
+
+For a given eleven-rule kernel, with three inspected constructors and a 15-rule budget there are five fixed B/C/Q clauses and two initial three-clause partitions. Each further split adds two rules. Per parent this gives one unsplit table, four ways to split once, and sixteen ways to split twice. The nine parent tables are the earlier 55, Selected 41 and 37, Balanced 37 and 31, and the separate 31/29/27/25 constructor-law tables. The two erasure orientations and two packing choices give 756 configurations at these bounds. Exhaustiveness is relative to the named parents, their distribution laws and encodings, and this specific prefix-generation procedure. The generator can express multi-constructor matches outside the archive's original eleven-rule search.
+
+## Why prefix fusion preserves each chosen kernel
+
+1. Every new step literally expands to one or more steps of the chosen eleven-rule kernel at the same redex, possibly followed by contractions inside it. Pattern matching and replacement commute with substituting arbitrary terms for the distinct parameters.
+2. New rules refine the old K/G input patterns. Within each operator the selected patterns partition native inputs. Their proper fixed subterms are partial Δ applications with at most two arguments, so they cannot overlap a three-argument redex. The parent dispatch separates the other roles. Thus the rules remain orthogonal and single-transfer. Distinct redexes commute, including a redex below a transferred parameter.
+3. Every closed native tree is still normal. A closed normal term outside the native grammar would have an innermost saturated Δ prefix with native fields, which the partition covers. If a closed term normalizes in the parent, the parent's labelled diamond gives a finite common length to all its complete reductions. Every new step uses up at least one of those steps. A complete new reduction reaches the same literal normal tree. The converse follows by expanding the new reduction. This carries over the parent's representation of partial computable functions on native inputs, including executable trees.
+4. Within a selected pattern, the residual law derivation calls the same operator on each proper hole exactly once. Structural induction establishes the law for all finite native trees. The kernel's checked copy and substitution adapters still use one distribution call. Their primitive steps use preserved B/C/Q rules and the forced K leaf rule. For substitution, the endpoint is the literal expression `(p v)(q v)`; reductions inside that expression can follow.
+5. Relative to the chosen kernel before prefix fusion, for **any closed normalizing computation**, expanding a complete new reduction gives a complete parent reduction. Its primitive-label multiset fixes both its length and the sum of its literal RHS allocations. Each expanded step has length at least one and costs at least the macro's RHS allocation. Hence neither total contractions nor allocated records can increase relative to that parent on the same input. Pattern-matching work and peak live records depend on the implementation and schedule.
+
+The acceptance checks replay Python term operations against the archived rule tables. These are symbolic induction derivations at the assurance level of the archive. No proof-assistant kernel certification is claimed.
+
+## Reading the coordinates
+
+For a selected rule and native input, let the matched holes be `v₁,…,vₙ`. Its distribution prefix costs one macro contraction, the number of remaining primitive steps in that case proof, and the sum of the distribution costs on the holes. For allocation, charge the macro's literal RHS and all residual primitive RHSs, then sum the child allocations. Erasure has no residual administrative steps. Its step count equals the number of selected clauses used to cover the tree. These recurrences are valid for arbitrary native inputs.
+
+- `rules`, `max_lhs`, `max_rhs`, `depth` and `total_literals` describe the complete table. Literal counts exclude parameter positions. Depth counts application edges. Total literals sums both sides of every rule.
+- `copy_program` counts positions in the closed copier. `subst_program` counts fixed positions in the substitution template, and `subst_tail` counts its adapter steps outside distribution. Strip, Size and Equal sizes count all syntax positions in the compiled closed programs.
+- `copy_*` and `subst_*` give contractions to the corresponding literal endpoints. `alloc_*` includes copying's entire initial application, copier and input. `erase_*` counts erasure contractions, while `erase_alloc_*` counts only records allocated by those contractions.
+- The shapes are a leaf, a 12-stem chain, left and right fork combs of six forks, a perfect binary tree of height three, and a fork joining the two stem-wrapped combs. Each cost has its own coordinate. Shape-sensitive variants can trade places even on trees of the same size.
+- The full catalog adds steps, cumulative allocations including import, FIFO peak records at rewrite boundaries, and literal matcher visits for the archive's 17 compiled examples. It also includes copy peaks and matcher visits under FIFO and LIFO. Matching visits count calls of the reference heap's pattern matcher, including initialization. Copy outputs, counts and allocations were checked on both schedules.
+- The cross-release size frontier uses the original three program sizes and ten routing-helper sizes. Its execution frontier adds the original 17 contraction counts and 17 FIFO peaks. Options lacking a measured example suite participate only in the size comparison. Historical entries use the archived measurements. Program sizes and measurements for the current search are taken from the supplied catalog, and its helper sizes are computed from each parent's compiler basis.
