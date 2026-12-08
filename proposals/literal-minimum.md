@@ -3,8 +3,8 @@
 | Question | Result |
 |---|---|
 | Which verified tables minimize total literals in the completed search? | Eight distinct nine-rule tables tie at 162. Four have maximum RHS 27 and pattern depth 5. The other four have maximum RHS 35 and pattern depth 6 or 7. [All eight tables and their export IDs](../minimum_literals.csv) |
-| How small can a valid table be across the full linear rule language? | Its total is even and at least 24. The verified 162-literal table gives an upper bound. |
-| Where can the true minimizers be found? | The exact-cost families generated for even totals from 24 through 162 contain every globally minimum table up to variable names, clause names, and clause order. At 24 there are 381,689,280 syntactic candidates in 156 families. Semantic admissibility at this cost is open. [First unresolved tier](literal-tier-24.csv) |
+| How small can a valid table be across the full linear rule language? | Its total is even and at least 28. The verified 162-literal table gives an upper bound. |
+| Where can the true minimizers be found? | The exact-cost families generated for even totals from 28 through 162 contain every globally minimum table up to variable names, clause names, and clause order. The first unresolved cost is 28. [24-literal exclusion](tier-24.md) · [26-literal exclusion](tier-26.md) |
 
 The broad search permits **any finite set of unconditional first-order rules on Δ and binary application**. Both sides use exactly the same metavariables once each. It admits overlapping rules, variable-headed patterns, auxiliary rules for active subterms, any number of primitive roles, and any reduction strategy. An admissible table must retain the original native normal forms, full native computability, confluence, and strategy-independent elementary work. The work argument uses the project's positive lower bound per contraction. There is no bound on how many steps a derived program may take. [Mathematical requirements](../strategy_oblivious_tree_calculus.md)
 
@@ -24,9 +24,11 @@ The Lean theorem `minimum_in_finite_pool` proves that a feasible incumbent puts 
 4. **Increasing rules cost at least ten.** At half-cost four, the only possible growing rule has four leaves on its left, all holes, and one Δ on its right. Its left side is the four-hole left comb, which covers every saturated native triple. The sign obstruction excludes it. Half-cost three cannot increase. Thus the table costs at least 10+6+6 = 22.
 5. **Cost 22 is impossible.** The costs would have to be 10, 6, and 6. The ten-literal rule grows. Both six-literal rules have a four-leaf left comb and zero fixed RHS Δs. Both match Δ Δ Δ Δ. Neither can have four holes, since that left side would cover every triple. Hence both successors on this input have at most three leaves and are already native. One rule must be an exit, so one successor is Δ. Confluence forces the other successor to be Δ as well. Both six-literal rules must therefore be exits, already excluded in step 3. The next even total is 24.
 
+The [24-literal exhaustion](tier-24.md) and [26-literal exhaustion](tier-26.md) rule out the next two even totals. The structural enumeration used to check this result starts at 22 independently of the improved public bound.
+
 ## Refining the list
 
-The generator checks exact L/S/F coverage of the whole native triple domain and the two sign subfamilies by recursive pattern specialization. It also requires the greatest common divisor of all Δ-count changes to be one. A constant-leaf program on two native inputs whose Δ counts differ by one proves this condition. For each pair of overlapping linear left sides, it builds the smallest common ground instance. If every possible right side on each branch is already native there and the two counts differ, the entire family is incompatible with confluence. Native root arity and the number of new application nodes provide the sufficient check used for this rejection. These filters work before expanding the right sides.
+The generator checks exact L/S/F coverage of the whole native triple domain and the two sign subfamilies by recursive pattern specialization. It also requires the greatest common divisor of all Δ-count changes to be one. A constant-leaf program on two native inputs whose Δ counts differ by one proves this condition. For each pair of overlapping linear left sides, it builds the smallest common ground instance. If every possible right side on each branch is already native there and the two counts differ, the entire family is incompatible with confluence. Native root arity and the number of new application nodes provide the sufficient check used for this rejection. The generator now also excludes families whose non-exit rules alone cover all saturated native triples, and families containing a rule with no Δ on either side. Both exclusions apply at every cost. These filters work before expanding the right sides.
 
 Each CSV row describes a whole family. For example, `1*AAADDDX:0` means one rule with left pattern Δ Δ Δ x and zero fixed Δs on the right. Preorder symbols A, D, and X mean application, Δ, and a fresh parameter. `first_index` is zero-based within the tier. `tables` gives the exact number of right-side combinations. A family and its within-family index address a table directly, even near the upper bound.
 
@@ -34,15 +36,14 @@ Each CSV row describes a whole family. For example, `1*AAADDDX:0` means one rule
 # Publish all verified minimum ties, including those dominated on secondary coordinates.
 python3 search_structure.py --min-total --output minimum_literals.csv
 
-# Rebuild and inspect the first unresolved global tier.
-python3 literal_candidates.py --total 22 --count
-python3 literal_candidates.py --total 24 --blocks > proposals/literal-tier-24.csv
-python3 literal_candidates.py --total 24 --offset 10 --limit 1
+# Reproduce the two completed tier investigations.
+python3 investigate_tier24.py --output /tmp/tier-24.csv
+python3 investigate_tier26.py --output /tmp/tier-26.csv
+python3 literal_candidates.py --total 26 --count
 
 # Recover the family and exact within-family index of a known table.
 python3 literal_candidates.py --check proposals/shared-dispatch-9.json
-# Paste the clauses field into --family for direct access to that family.
-python3 literal_candidates.py --family '1*AAADDDX:0 1*AAADXXAXX:0 1*AAAXXXD:2' --limit 1
+# The returned clauses and index_within_family can be supplied to --family and --offset.
 
 # Export a verified minimum as literal rules, or check the lower-bound lemmas.
 python3 search_structure.py --export shared9-00-120-pair0-10-3-0

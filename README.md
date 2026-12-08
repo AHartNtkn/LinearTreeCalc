@@ -11,11 +11,12 @@ The search synthesizes routing and distribution equations in Z3, checks their na
 
 ## Minimum total literal count
 
-The [eight verified minimum-cost candidates](minimum_literals.csv) tie at **162** across the 1,789 searched tables. Four also attain the best secondary coordinates among those ties. For the wider class of finite balanced linear Δ/application calculi, the global minimum is even and lies between **24 and 162**, inclusive. The [global candidate generator and lower-bound argument](proposals/literal-minimum.md) cover every possible minimizer in that class, including presentations with overlapping rules. The [24-literal candidate list](proposals/literal-tier-24.csv) represents the first unresolved tier in 156 rows.
+The [eight verified minimum-cost candidates](minimum_literals.csv) tie at **162** across the 1,789 searched tables. Four also attain the best secondary coordinates among those ties. For the wider class of finite balanced linear Δ/application calculi, the global minimum is even and lies between **28 and 162**, inclusive. The [global candidate generator and lower-bound argument](proposals/literal-minimum.md) cover every possible minimizer in that class, including presentations with overlapping rules. The [24-literal exclusion](proposals/tier-24.md) accounts for 381,689,280 tables. The [26-literal exclusion](proposals/tier-26.md) accounts for all 3,911,483,520 candidates in the next tier.
 
 ```sh
 python3 search_structure.py --min-total --output minimum_literals.csv
-python3 literal_candidates.py --total 24 --limit 1
+python3 investigate_tier24.py --output /tmp/tier-24.csv
+python3 investigate_tier26.py --output /tmp/tier-26.csv
 ```
 
 ## Earlier five-role proposals

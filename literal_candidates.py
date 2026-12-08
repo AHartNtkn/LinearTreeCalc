@@ -16,6 +16,8 @@ import sys
 A, D, X = 'A', 'D', 'X'
 # The nine-clause table in proposals/SharedDispatch.lean supplies this upper bound.
 PROVED_UPPER = 162
+# The tier-24 and tier-26 investigations regenerate their inputs independently.
+PROVED_LOWER = 28
 
 
 def generative_shapes(n):
@@ -209,8 +211,8 @@ def partitions(total, count, least=3):
             yield (k, *tail)
 
 
-def blocks(total):
-    """A block specifies the LHSs and RHS Δ counts. RHS choices are independent."""
+def structural_blocks(total):
+    """Generate the original shape/size search, independently of later tier exclusions."""
     if total % 2 or total < 22:
         return
     def extend(costs, group):
@@ -228,6 +230,28 @@ def blocks(total):
         for costs in partitions(total // 2, count):
             if costs[-1] >= 5:
                 yield from extend(costs, ())
+
+
+def nonexit_cover(block):
+    """Do rules with application right sides already cover every saturated native triple?"""
+    return covers(frozenset(p for c, _ in block if not c.exit and (p := triple(c.lhs)) is not None))
+
+
+def pure_rule(block):
+    """A pure variable/application rule contradicts finite native lookup or accessibility."""
+    return any(D not in c.lhs and c.rhs_deltas == 0 for c, _ in block)
+
+
+def screened_blocks(total):
+    """Apply the two whole-family obstructions, independently of the global floor."""
+    for block in structural_blocks(total):
+        if not nonexit_cover(block) and not pure_rule(block):
+            yield block
+
+
+def blocks(total):
+    if total >= PROVED_LOWER:
+        yield from screened_blocks(total)
 
 
 def choose_indices(n, k, rank):
@@ -358,9 +382,11 @@ def parse_family(text, upper):
             raise ValueError('Ineligible clause family')
         group.extend([c] * count)
     total = 2 * sum(c.half for c in group)
-    if not 22 <= total <= upper or len(group) < 3 or not eligible(group):
+    if not PROVED_LOWER <= total <= upper or len(group) < 3 or not eligible(group):
         raise ValueError('Family is outside the candidate list')
     block = tuple((c, len(tuple(g))) for c, g in groupby(sorted(group)))
+    if nonexit_cover(block) or pure_rule(block):
+        raise ValueError('Family violates a necessary semantic condition')
     if any(n > c.possibilities for c, n in block):
         raise ValueError('Multiplicity exceeds distinct RHS choices')
     return total, block
@@ -382,10 +408,11 @@ def inspect(table):
         group.append(clause)
         indices.setdefault(clause, []).append(rhs_rank(clause, rhs, b))
     total = 2 * sum(c.half for c in group)
-    ok = (len(group) >= 3 and total >= 22
+    ok = (len(group) >= 3 and total >= PROVED_LOWER
           and all('AAA' in c.lhs and triple(c.lhs) != (X, X, X) for c in group)
           and eligible(group))
     block = tuple((c, len(ids)) for c, ids in sorted(indices.items()))
+    ok = ok and not nonexit_cover(block) and not pure_rule(block)
     rank, stride = 0, 1
     for c, k in block:
         start, subset = 0, 0
@@ -417,7 +444,7 @@ def main():
             parser.error('--check takes only a table file')
         total, valid, block, rank = inspect(json.loads(args.check.read_text()))
         included = valid and total <= upper
-        result = dict(total_literals=total, incumbent=upper, in_candidate_list=included)
+        result = dict(total_literals=total, lower_bound=PROVED_LOWER, incumbent=upper, in_candidate_list=included)
         if included:
             result.update(clauses=family_text(block), index_within_family=rank)
         print(json.dumps(result))
