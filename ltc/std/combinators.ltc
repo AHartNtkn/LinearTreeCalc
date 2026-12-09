@@ -1,0 +1,47 @@
+# Standard Library: Point-free combinators, native Case/CaseEnv dispatch, and Repeat loops
+# Written purely in Δ and application (zero built-ins, zero lambdas).
+from std/tags import I, B, C, RA, Rot, Erase, Copy, Case, CaseEnv, Repeat
+from std/pair import snd
+
+def id = I
+def const = Erase
+def compose = B
+def flip = C
+def apply_to = RA
+def rot = Rot
+def dup = Copy
+norm def force = RA Δ
+
+# Native Repeat loop constructors:
+#   stop v = S(v)     -- halt loop returning v
+#   cont x = F(L, x)  -- continue loop with state x
+#   loop p x ->* v    -- run Repeat p x and erase retained callback P(p)
+def stop = Δ
+def cont = Δ Δ
+norm def loop = B (B snd) Repeat
+
+# Erase two arguments: erase2 r x y ->* r
+norm def erase2 = B (B Erase) Erase
+
+# Drop 1 or 2 extra arguments BEFORE applying `f` to `e`:
+#   drop1 f e x ->* f e
+#   drop2 f e x y ->* f e
+norm def drop1 = B C Erase
+norm def drop2 = B drop1 drop1
+
+# 3-way structural dispatch on native trees (erasing unselected handlers):
+#   case3 a b c L       ->* a
+#   case3 a b c (S x)   ->* b x
+#   case3 a b c (F x y) ->* c x y
+norm def case3 = B (B (C B Erase)) (B (C B Erase) (B Case Erase))
+
+# Environment-passing 3-way structural dispatch via native CaseEnv:
+#   case_env e a b c L       ->* a e
+#   case_env e a b c (S x)   ->* b e x
+#   case_env e a b c (F x y) ->* c e x y
+# Erases the unselected handler pair BEFORE applying the selected handler to `e`.
+norm def wrap_env = B C Erase
+norm def case_env =
+  B (B (B (C B wrap_env)))
+    (B (B (C B wrap_env))
+      (B (C B wrap_env) CaseEnv))

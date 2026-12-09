@@ -1,0 +1,25 @@
+# Native 125-rule balanced_capture operations:
+# Copy, Erase, Inspect/Rebuild, Swap, Associate, OnLeft/OnRight/OnStem,
+# Tensor, Interchange, Curry/Capture, Delay/force, tree_size, and lists.
+from std/prelude import *
+
+def sample = F (S L) (F L (S (S L)))
+
+# 1. Exact constructor count nu(sample) = 8
+eval tree_size sample
+
+# 2. Inspect -> Rebuild roundtrip returns exact `sample`
+eval Rebuild (Inspect sample)
+
+# 3. Native structural field maps (OnLeft / OnRight / OnStem)
+eval OnLeft (OnStem S) (OnRight Swap sample)
+
+# 4. Native zero-contraction currying: Curry (Unapply add) n4 n6 -> 10
+eval Curry (Unapply add) n4 n6
+
+# 5. Native Delay / force
+eval force (Delay (add n3) n7)
+
+# 6. List map & foldl via native Repeat: sum [1+10, 2+10, 3+10] = 36
+def xs = cons n1 (cons n2 (cons n3 nil))
+eval foldl add n0 (map_list (add n10) xs)

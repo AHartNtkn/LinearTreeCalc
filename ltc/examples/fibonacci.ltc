@@ -1,0 +1,21 @@
+# Iterative Fibonacci over unary naturals using native `Repeat`
+# Pure point-free Δ-calculus (zero built-ins, zero lambdas).
+from std/prelude import *
+
+# fib_next: F(a, b) -> F(b, add a b)
+norm def fib_next =
+  B Swap
+    (B (OnLeft (Unapply add))
+      (B Unassociate (OnRight Copy)))
+
+norm def fib_step =
+  B (Unapply
+      (C (C (C case_env (B stop fst))
+            (B (C (B (B cont) F)) fib_next))
+         (drop2 (B stop fst))))
+    Swap
+
+norm def fib = B (loop fib_step) (C F (F n0 n1))
+
+# fib(10) = 55
+eval fib n10
