@@ -1,0 +1,59 @@
+{
+  "rules": [
+    {
+      "name": "K.L",
+      "lhs": ["app", ["app", ["app", "Delta", "Delta"], "Delta"], ["var", "r"]],
+      "rhs": ["var", "r"]
+    },
+    {
+      "name": "K.S",
+      "lhs": ["app", ["app", ["app", "Delta", "Delta"], ["app", "Delta", ["var", "h0_0"]]], ["var", "r"]],
+      "rhs": ["app", ["app", ["app", "Delta", "Delta"], ["var", "h0_0"]], ["var", "r"]]
+    },
+    {
+      "name": "K.F",
+      "lhs": ["app", ["app", ["app", "Delta", "Delta"], ["app", ["app", "Delta", ["var", "h0_0"]], ["var", "h0_1"]]], ["var", "r"]],
+      "rhs": ["app", ["app", ["app", "Delta", "Delta"], ["var", "h0_0"]], ["app", ["app", ["app", "Delta", "Delta"], ["var", "h0_1"]], ["var", "r"]]]
+    },
+    {
+      "name": "B",
+      "lhs": ["app", ["app", ["app", "Delta", ["app", "Delta", ["var", "a"]]], ["var", "b"]], ["var", "z"]],
+      "rhs": ["app", ["var", "a"], ["app", ["var", "b"], ["var", "z"]]]
+    },
+    {
+      "name": "C",
+      "lhs": ["app", ["app", ["app", "Delta", ["app", ["app", "Delta", "Delta"], ["var", "a"]]], ["var", "b"]], ["var", "z"]],
+      "rhs": ["app", ["app", ["var", "a"], ["var", "z"]], ["var", "b"]]
+    },
+    {
+      "name": "Q.0",
+      "lhs": ["app", ["app", ["app", "Delta", ["app", ["app", "Delta", ["app", "Delta", ["var", "a"]]], ["var", "b"]]], ["var", "c"]], "Delta"],
+      "rhs": ["app", ["app", ["app", "Delta", "Delta"], ["app", ["app", "Delta", ["var", "b"]], ["var", "c"]]], ["var", "a"]]
+    },
+    {
+      "name": "Q.1",
+      "lhs": ["app", ["app", ["app", "Delta", ["app", ["app", "Delta", ["app", "Delta", ["var", "a"]]], ["var", "b"]]], ["var", "c"]], ["app", "Delta", ["var", "x"]]],
+      "rhs": ["app", ["app", ["app", "Delta", "Delta"], ["app", ["app", "Delta", ["var", "a"]], ["var", "c"]]], ["app", ["var", "b"], ["var", "x"]]]
+    },
+    {
+      "name": "Q.2",
+      "lhs": ["app", ["app", ["app", "Delta", ["app", ["app", "Delta", ["app", "Delta", ["var", "a"]]], ["var", "b"]]], ["var", "c"]], ["app", ["app", "Delta", ["var", "x"]], ["var", "y"]]],
+      "rhs": ["app", ["app", ["app", "Delta", "Delta"], ["app", ["app", "Delta", ["var", "a"]], ["var", "b"]]], ["app", ["app", ["var", "c"], ["var", "x"]], ["var", "y"]]]
+    },
+    {
+      "name": "G.L",
+      "lhs": ["app", ["app", ["app", "Delta", ["app", ["app", "Delta", ["app", ["app", "Delta", ["var", "a"]], ["var", "c"]]], ["var", "d"]]], ["var", "b"]], "Delta"],
+      "rhs": ["app", ["app", ["var", "a"], ["app", ["var", "b"], "Delta"]], ["app", ["var", "c"], ["app", ["var", "d"], "Delta"]]]
+    },
+    {
+      "name": "G.S",
+      "lhs": ["app", ["app", ["app", "Delta", ["app", ["app", "Delta", ["app", ["app", "Delta", ["var", "a"]], ["var", "c"]]], ["var", "d"]]], ["var", "b"]], ["app", "Delta", ["var", "h0_0"]]],
+      "rhs": ["app", ["app", ["app", "Delta", ["app", ["app", "Delta", ["app", ["app", "Delta", ["var", "a"]], ["var", "c"]]], ["app", ["app", "Delta", ["app", "Delta", ["var", "d"]]], "Delta"]]], ["app", ["app", "Delta", ["app", "Delta", ["var", "b"]]], "Delta"]], ["var", "h0_0"]]
+    },
+    {
+      "name": "G.F",
+      "lhs": ["app", ["app", ["app", "Delta", ["app", ["app", "Delta", ["app", ["app", "Delta", ["var", "a"]], ["var", "c"]]], ["var", "d"]]], ["var", "b"]], ["app", ["app", "Delta", ["var", "h0_0"]], ["var", "h0_1"]]],
+      "rhs": ["app", ["app", ["app", ["app", "Delta", ["app", ["app", "Delta", ["app", ["app", "Delta", "Delta"], ["app", "Delta", ["app", "Delta", ["var", "b"]]]]], "Delta"]], ["app", ["app", "Delta", ["app", "Delta", ["app", "Delta", ["app", ["app", "Delta", ["var", "a"]], ["var", "c"]]]]], ["app", ["app", "Delta", ["app", "Delta", ["app", "Delta", ["app", "Delta", ["var", "d"]]]]], "Delta"]]], ["var", "h0_0"]], ["var", "h0_1"]]
+    }
+  ]
+}
