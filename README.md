@@ -1,72 +1,174 @@
-# LinearTreeCalc
+# LinearTreeCalc (`ltc`)
 
-The [shared-dispatch proposals](proposals/shared-dispatch.md) implement full native tree computation with **three primitive roles**. The nine-rule table has **162 literal positions**, down from 222 in Selected 37, and needs at most two constructor tests per match. A seven-rule alternative removes the distributor test at the cost of a larger right side. The earlier Strict 20 and Strict 21 options remain on the [calculus-only Pareto frontier](calculus_frontier.csv).
+A minimal, zero-dependency Rust programming language and high-throughput runtime for the **129-rule `intrinsic_edit_capture_minimal_change` linear tree calculus** (`Research/tree_calculus_intrinsic_edit_research.zip`, `tree_calculus_edit_rules_129.json`, SHA-256 `ae63fbb2feac4d5bebcf5070489377462374028598a811c52e08f7f7413fae49`).
 
-```sh
-python3 search_structure.py --output calculus_frontier.csv
-python3 search_structure.py --new-only --max-rules 9 --improve-on selected37
+Everything in the language compiles down directly to raw binary trees of a single leaf primitive and left-associative application:
+
+```
+t ::= Δ | t t
 ```
 
-The search synthesizes routing and distribution equations in Z3, checks their native induction cases, and compares expanded primitive tables. The [proposal](proposals/shared-dispatch.md) gives all nine clauses, the forwarding transformation, mathematical guarantees, proof scope, and reproduction commands.
+Closed normal forms are the native trees `L = Δ`, `S(x) = Δ x`, `F(x, y) = Δ x y`. There are **no built-in operations, no lambdas, no `let` bindings, and no hidden abstractions** in the language or parser—every tag, maker, combinator, data encoding, and loop lives as plain definitions in the standard library.
 
-## Minimum total literal count
+---
 
-The [eight verified minimum-cost candidates](minimum_literals.csv) tie at **162** across the 1,789 searched tables. Four also attain the best secondary coordinates among those ties. For the wider class of finite balanced linear Δ/application calculi, the global minimum is even and lies between **28 and 162**, inclusive. The [global candidate generator and lower-bound argument](proposals/literal-minimum.md) cover every possible minimizer in that class, including presentations with overlapping rules. The [24-literal exclusion](proposals/tier-24.md) accounts for 381,689,280 tables. The [26-literal exclusion](proposals/tier-26.md) accounts for all 3,911,483,520 candidates in the next tier.
+## Language Specification
 
-```sh
-python3 search_structure.py --min-total --output minimum_literals.csv
-python3 investigate_tier24.py --output /tmp/tier-24.csv
-python3 investigate_tier26.py --output /tmp/tier-26.csv
+### Expressions
+
+The entire expression grammar consists of four constructs:
+
+| Construct | Syntax | Meaning |
+|---|---|---|
+| Leaf primitive | `Δ` | The sole calculus primitive |
+| Application | `a b` | Left-associative binary application (`a b c` = `((a b) c)`) |
+| Grouping | `(e)` | Explicit parenthesization |
+| Reference | `name` / `mod.name` | Direct tree substitution of a defined or imported binding |
+
+Comments start with `#` and run to the end of the line.
+
+### Top-Level Statements
+
+| Statement | Behavior |
+|---|---|
+| `def name = expr` | Binds `name` to the **exact unreduced raw tree** of `expr` (strictly literal; never auto-reduced). |
+| `norm def name = expr` | Evaluates `expr` to its native normal form at load time and binds `name` to the result. |
+| `import <path> [as <alias>]` | Loads a `.ltc` module under its stem name or `<alias>` (`alias.symbol`). |
+| `from <path> import a, b [as c]` | Imports selected symbols (or `*`) directly into scope. |
+| `import bin "<file>" as <name>` | Decodes a Catalan-bijectively serialized raw tree file directly into `<name>`. |
+| `eval expr` | Evaluates `expr` when executing a file via `ltc run`. |
+
+---
+
+## The 129-Rule Calculus Basis
+
+Generated directly from `tree_calculus_edit_rules_129.json` via [`ltc/tools/gen_rules.py`](ltc/tools/gen_rules.py):
+
+- **48 successful clauses + 81 fallback guards** (3,656 fixed syntactic nodes total; max LHS 27, max RHS 31).
+- **Strictly linear and confluent (labelled diamond)**: every metavariable appears once on each side; every complete normalization of a term produces the same normal form, rule-label histogram, cumulative physical allocations/reclamations, and intrinsic ordered-forest edit distance.
+- **Native zero-contraction currying**: `Capture(f, x) = F(F(L, f), x)` with `Δ (F(L, f)) g x -> f (F(g, x))`, so `Curry(f) = S(F(L, f))` satisfies `Curry(f) x = Capture(f, x)` by literal equality in zero reductions.
+- **Shared `Join`/`Lift` tag**: both `Join` and `Lift` use `S(F(L, L))` (7 fixed syntactic nodes), reducing `Copy.F`'s edit distance and right-hand size relative to the 125-rule basis.
+- **Two-clause native iteration**: `Repeat(p) = F(F(F(L, S(L)), p), L)` and `Repeat.Handoff` drive loops natively without lambda encodings (`S(v)` stops and returns `F(P(p), v)`; `F(L, x)` continues with state `x`).
+- **Canonical fallback**: any saturated native application `Δ a p z` outside the 48 successful clauses reduces to `F(a, F(p, z))` (edit cost 4; 4 reclaimed, 6 allocated).
+
+---
+
+## Standard Library (`ltc/std/`)
+
+All standard library modules are written **100% point-free** in `.ltc` using only `Δ`, application, `def`/`norm def`, and imports (and are bundled into the `ltc` binary with `-L` override support):
+
+- [`ltc/std/tags.ltc`](ltc/std/tags.ltc) — `L`, `S`, `F` (all ordinary `def`s equal to `Δ`), all closed tags (`tag_<Role>`), zero-step literal makers (`mk_<Role> = Δ tag_<Role>`), unit/single-payload operators (`I`, `Copy`, `Lift`, `Interchange`, `Eval`, `Swap`, `Associate`, `Unassociate`, `Pop`, `UnitLeft`, `UnitRight`, `Inspect`, `Rebuild`, `ObserveRoot`, `Erase`, `Unapply`, `OnLeft`, `OnRight`, `OnStem`), native-curried pair operators (`B`, `C`, `Tensor`, `Join`, `Partial`, `Delay`), `Curry`, `RA`, `Rot`, `Case`, `CaseEnv`, and `Repeat`.
+- [`ltc/std/pair.ltc`](ltc/std/pair.ltc) — `pair`, `fst`, `snd`, `swap`, `assoc`, `unassoc`, `bimap`, `map_fst`, `map_snd`, `uncurry`, `curry`, `dup`, `apply`, `fanout`.
+- [`ltc/std/combinators.ltc`](ltc/std/combinators.ltc) — `id`, `const`, `compose`, `flip`, `apply_to`, `rot`, `force`, `stop`, `cont`, `loop`, `erase2`, `drop1`, `drop2`, `case3`, `case_env`.
+- [`ltc/std/bool.ltc`](ltc/std/bool.ltc) — `false` (`Δ`), `true` (`Δ Δ`), `not`, `and`, `or`, `xor`, `if_env`.
+- [`ltc/std/nat.ltc`](ltc/std/nat.ltc) — unary naturals (`0 = Δ`, `n + 1 = Δ n`), `n0..n10`, `is_zero`, `pred`, `add`, `sub`, `mul`, `le`, `lt`, `eq`, `tree_size` (all iterative via `Repeat`).
+- [`ltc/std/list.ltc`](ltc/std/list.ltc) — `nil` (`Δ`), `cons` (`Δ`), `is_nil`, `head`, `tail`, `length`, `rev_append`, `reverse`, `append`, `foldl`, `map_list` (all iterative via `Repeat`).
+- [`ltc/std/prelude.ltc`](ltc/std/prelude.ltc) — re-exports the common definitions from all modules above.
+
+### Example (Iterative Fibonacci via `Repeat`, [`ltc/examples/fibonacci.ltc`](ltc/examples/fibonacci.ltc))
+
+```text
+from std/prelude import *
+
+# fib_next: F(a, b) -> F(b, add a b)
+norm def fib_next =
+  B Swap
+    (B (OnLeft (Unapply add))
+      (B Unassociate (OnRight Copy)))
+
+norm def fib_step =
+  B (Unapply
+      (C (C (C case_env (B stop fst))
+            (B (C (B (B cont) F)) fib_next))
+         (drop2 (B stop fst))))
+    Swap
+
+norm def fib = B (loop fib_step) (C F (F n0 n1))
+
+eval fib n10
 ```
 
-## Earlier five-role proposals
+More examples: [`ltc/examples/factorial.ltc`](ltc/examples/factorial.ltc), [`ltc/examples/tree_ops.ltc`](ltc/examples/tree_ops.ltc).
 
-[Erased-first 37](proposals/erased-first-37.md) is an eleven-rule successor to Selected 37. It improves **117 of the 133 catalog coordinates and ties the other 16**. The primitive table is smaller, the copier uses fewer contractions on every native input, and all three compiled programs are smaller and execute every measured example in fewer contractions.
+---
 
-| Measure | Selected 37 | Erased-first 37 |
-|---|---:|---:|
-| Primitive rules / largest RHS / maximum pattern depth | 11 / 37 / 7 | 11 / 37 / 7 |
-| Total literal positions across primitive rules | 222 | **216** |
-| Copy contractions for a tree with ν constructors | 3ν + 4 | **3ν + 1** |
-| Substitution prefix contractions | 3ν + 2 | **3ν** |
-| Copy allocations, including initialization | 28ν + 30 | **28ν + 6** |
-| Strip / Size / Equal program positions | 185 / 977 / 1,439 | **161 / 773 / 1,235** |
-| Size(F(L,L)) contractions | 6,124 | **4,823** |
-| Equal(F(L,L),F(L,L)) contractions | 5,613 | **4,780** |
+## Bijective Raw-Tree Serialization
 
-Moving the operand to be erased into the operator's captured field turns the five-position tree `F(L,L)` into a one-step identity. Copying and substitution use that identity repeatedly. The case operator saves another six literal positions by erasing its two discarded handlers as a pair. A constant function takes one more routing step when applied. The source programs are recompiled because erasure orientation changes the meaning of some literal program trees. The [expanded rules](proposals/erased-first-37.json) can be inspected directly.
+Implemented in [`ltc/src/catalan.rs`](ltc/src/catalan.rs) and [`ltc/src/bigint.rs`](ltc/src/bigint.rs) (zero external dependencies):
 
-The same two changes strictly improve the separate 31-, 29-, 27- and 25-literal constructor-law parents on the catalog vector. Balanced 31 and Selected 41 retain advantages of their own. In particular, Selected 41's original Size program has 681 positions. The [archived proposals](CurrentState.md) and [mathematical report](automated_tree_calculus_search.md) give the starting point.
+1. Every raw binary tree `t` with `n` internal `App` nodes (`2n + 1` total records) is ranked into a unique integer:
+   $$N(t) = \left(\sum_{k=0}^{n-1} C_k\right) + \operatorname{rank}(t), \qquad 0 \le \operatorname{rank}(t) < C_n$$
+   where $C_k$ is the $k$-th Catalan number.
+2. $N(t) \in \mathbb{N}_{\ge 0}$ is encoded in big-endian **bijective base-256** (`0 ↔ []`, `1..=256 ↔ [0x00]..=[0xFF]`, `257.. ↔ [0x00, 0x00]..`).
 
-### Pareto frontiers
+This establishes a total bijection `RawTerm ↔ Vec<u8>`: every raw tree serializes to a unique byte sequence with zero wasted bits, and **every arbitrary byte sequence decodes to a valid raw tree**.
 
-- [Earlier combined catalog](frontier.csv) contains every default option, including dominated alternatives. The search compared 36 eleven-rule kernels and their optional refinements, with at most three inspected constructors per input pattern and at most 15 primitive rules. Of 756 configurations, 169 are nondominated on the structural and recurrence coordinates (`static_pareto`), and 426 on the full vector including heap measurements (`pareto`).
-- [Compiler workload frontier](workload_frontier.csv) compares these options with the archived 720 compiler/basis choices on their shared measures. There are 85 size-frontier labels among 1,476 sized entries and 23 execution-frontier labels among 852 measured entries. These workload measures omit primitive rule count and table size. The file contains the union of the two fronts. An empty execution flag means the entry lacks execution measurements.
+---
 
-All objectives are minimized. One option dominates another when it is no worse in every coordinate and strictly better in at least one. Equal vectors retain their labels, including when a named parent also has an archived benchmark ID. The [search description](synthesis/README.md) defines the coordinates, the bounded grammar and the preservation argument.
+## Execution Engine
 
-## Using the earlier distributor-specialization search
+Implemented in [`ltc/src/vm.rs`](ltc/src/vm.rs) and [`ltc/src/rules_gen.rs`](ltc/src/rules_gen.rs):
 
-Requires Python 3.10+ and the `z3` executable on PATH. The search reads the bundled research ZIP automatically. The recorded run used Python 3.10.12 and Z3 4.8.12.
+- **Subtree-closed static tag automaton**: all 19 closed native subtrees across the 48 successful rules are stored as immortal static nodes (`1..=19`), maintained in O(1) via `STEM_STATE[20]` and `FORK_STATE[20][20]` (400 bytes in L1 cache).
+- **Linear arena**: dynamic `S`/`F` nodes are 8-byte `(u32, u32)` structs uniquely owned under strict linearity and recycled via an O(1) free-list (no GC, no reference counting, no parent pointers).
+- **Zero-recursion tail-call spine machine**: compiled `dispatch_apply` switches on static tag IDs, checks generic `Capture`/`Repeat`, and falls directly through to the canonical fallback. Sustains **~50–54 million contractions/sec** on a single core.
+- **Exact telemetry (`--stats`)**: reports step count, primary ordered-forest edit distance, two-block edit-cost upper bound, physical record allocations/reclamations, peak live arena nodes, and top rule counts.
 
-```sh
-# Find strict improvements over Selected 37 while holding the rule budget to eleven.
-python3 search_calculi.py --measure --max-rules 11 --improve-on selected37 --jobs 4
+---
 
-# Enumerate the structural and analytical costs without executing the workload suite.
-python3 search_calculi.py --max-rules 11 --output /tmp/structural.csv
+## Quickstart & CLI
 
-# Rebuild both published frontiers, including all heap measurements.
-python3 search_calculi.py --measure --jobs 4 --output frontier.csv
-python3 search_calculi.py --compare-archive frontier.csv --output workload_frontier.csv
+Requires Rust (`cargo`). Zero external crates.
 
-# Ask for a Balanced 31 copier with at most 27 steps on the perfect tree.
-python3 search_calculi.py --base balanced31 --max-rhs 52 --copy-bound full3 27
+```bash
+cd ltc
+cargo build --release
 
-# Materialize a proposal, run its workloads, or execute a closed literal term.
-python3 search_calculi.py --export packed-reversed-selected37 --output /tmp/rules.json
-python3 search_calculi.py --bench packed-reversed-selected37
-python3 search_calculi.py --run packed-reversed-selected37 --term input.json --schedule fifo
+# Run examples
+./target/release/ltc run examples/factorial.ltc --format nat --stats
+./target/release/ltc run examples/fibonacci.ltc --format nat --stats
+./target/release/ltc run examples/tree_ops.ltc --format lsf --stats
+
+# Evaluate a single expression (std/prelude loaded by default; use -m to pick modules)
+./target/release/ltc eval "mul n6 n7" --format nat --stats
+
+# Inspect a definition's raw tree, metrics, and Catalan hex without reducing
+./target/release/ltc inspect std/tags.ltc Join
+
+# Bijective Catalan encode / decode
+./target/release/ltc encode examples/fibonacci.ltc fib -o /tmp/fib.bin
+./target/release/ltc decode /tmp/fib.bin --format raw
+./target/release/ltc decode --hex deadbeef --eval --stats
+
+# Interactive REPL and built-in benchmark
+./target/release/ltc repl
+./target/release/ltc bench
 ```
 
-A closed term is the JSON string `"Delta"` or `["app", left, right]`. Options are named by parent and split prefixes. `+F+FL` splits the distributor's fork case, then the case with a fork followed in preorder by a leaf. `K.` denotes an eraser split. Set `--prefix` and `--max-rules` to explore larger families. Within the default grammar, the query above has exactly one solution. Lowering the bound to 26 makes it unsatisfiable.
+Output formats (`--format`): `raw` (default, pure `Δ` and application), `lsf` (`L`/`S`/`F` abbreviations), `hex` (Catalan bijective bytes), `nat`, `bool`, `list`.
+
+---
+
+## Verification
+
+```bash
+# Rust unit + integration tests (debug runs full linear arena leak checks)
+cd ltc && cargo test && cargo test --release
+
+# Cross-verify all 22 Repeat iteration runs & 23 compiler runs against
+# Research/tree_calculus_intrinsic_edit_research.zip (output, work, edit costs, alloc/reclaim)
+python3 ltc/tools/verify_against_research.py
+
+# Regenerate ltc/src/rules_gen.rs and ltc/std/tags.ltc directly from the verified research JSON
+python3 ltc/tools/gen_rules.py
+```
+
+---
+
+## Research Archive
+
+All calculus search code, formal proofs, rule tables, and benchmark archives live under [`Research/`](Research/), including:
+
+- `Research/tree_calculus_intrinsic_edit_research.zip` — the 129-rule intrinsic-edit calculus implemented on this branch (`ltc-129`).
+- `Research/tree_layer_calculus_research.zip` — the 125-rule `balanced_capture` calculus (implemented on branch `ltc-125`).
+- `Research/balanced_tree_calculus.zip`, `Research/lateral_tree_calculus_research.zip`, `Research/space_scheduling_tree_calculus.zip`, and earlier search reports/Lean proofs under `Research/proposals/` and `Research/synthesis/`.
