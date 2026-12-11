@@ -1,0 +1,31 @@
+# Standard Library: Booleans (`false = Δ`, `true = Δ Δ`)
+# Written purely point-free in Δ and application (zero built-ins, zero lambdas).
+from std/tags import I, B, C, Erase, Copy, Unapply, OnRight
+from std/combinators import case3, case_env, erase2, drop1, drop2
+
+def false = Δ
+def true = Δ Δ
+
+norm def not = case3 true (Erase false) (erase2 false)
+
+# and a b, or a b, xor a b (linear via native CaseEnv)
+norm def and =
+  C (C (C (C case_env (Erase false)) (drop1 I)) (drop2 (Erase false)))
+
+norm def or =
+  C (C (C (C case_env I) (drop1 (Erase true))) (drop2 (Erase true)))
+
+norm def xor =
+  C (C (C (C case_env I) (drop1 not)) (drop2 (Erase false)))
+
+# Helper: dup_drop2 f -> F f (drop2 f)
+norm def dup_drop2 = B (OnRight drop2) Copy
+
+# Environment-passing conditional:
+#   if_env e on_true on_false b
+#     b = true  (S L) -> on_true e
+#     b = false (L)   -> on_false e
+norm def if_env =
+  B (B (C B dup_drop2))
+    (B (B Unapply)
+      (B (C B drop1) (B C case_env)))

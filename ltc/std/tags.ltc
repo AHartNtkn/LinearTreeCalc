@@ -1,0 +1,133 @@
+# Standard Library: Exact tag, maker, and operator definitions for the
+# 129-rule intrinsic_edit_capture_minimal_change calculus (native currying + two-clause Repeat).
+# Generated from tree_calculus_edit_rules_129.json (SHA-256: ae63fbb2feac4d5bebcf5070489377462374028598a811c52e08f7f7413fae49)
+#
+# Written purely in Δ and application (zero built-ins, zero lambdas).
+#
+# Conventions:
+#   L, S, F       : ordinary aliases for Δ (`L = Δ`, `S x = Δ x`, `F x y = Δ x y`)
+#   tag_<Role>    : the closed native tag tree c_i
+#   mk_<Role>     : the literal maker Δ tag_i (`mk_<Role> p = F tag_i p` in 0 steps)
+#   <Role>        : unit-payload op (`Δ tag_i Δ`), single-payload maker (`mk_<Role>`),
+#                   or native-curried combinator (`Curry (mk_<Role>)`, etc.).
+
+# --- Basic constructor aliases (all literally Δ) ---
+def L = Δ
+def S = Δ
+def F = Δ
+
+# --- Closed native tags ---
+def tag_Associate = Δ (Δ (Δ Δ Δ))  # S(S(F(L, L)))
+def tag_B = Δ  # L
+def tag_C = Δ (Δ Δ)  # S(S(L))
+def tag_Case = Δ (Δ (Δ Δ) Δ)  # S(F(S(L), L))
+def tag_CaseEnv = Δ (Δ Δ (Δ Δ))  # S(F(L, S(L)))
+def tag_Copy = Δ (Δ Δ)  # S(S(L))
+def tag_Delay = Δ (Δ Δ Δ) (Δ Δ)  # F(F(L, L), S(L))
+def tag_Erase = Δ Δ  # S(L)
+def tag_Eval = Δ (Δ (Δ Δ)) Δ  # F(S(S(L)), L)
+def tag_I = Δ  # L
+def tag_Inspect = Δ (Δ (Δ (Δ (Δ Δ))))  # S(S(S(S(S(L)))))
+def tag_Interchange = Δ (Δ (Δ (Δ Δ)))  # S(S(S(S(L))))
+def tag_Join = Δ (Δ Δ Δ)  # S(F(L, L))
+def tag_Lift = Δ (Δ Δ Δ)  # S(F(L, L))
+def tag_ObserveRoot = Δ (Δ (Δ Δ) Δ)  # S(F(S(L), L))
+def tag_OnLeft = Δ (Δ Δ Δ) Δ  # F(F(L, L), L)
+def tag_OnRight = Δ (Δ Δ) (Δ Δ)  # F(S(L), S(L))
+def tag_OnStem = Δ (Δ Δ Δ) Δ  # F(F(L, L), L)
+def tag_Partial = Δ (Δ (Δ Δ)) Δ  # F(S(S(L)), L)
+def tag_Pop = Δ (Δ Δ) Δ  # F(S(L), L)
+def tag_RA = Δ  # L
+def tag_Rebuild = Δ (Δ Δ Δ) (Δ Δ)  # F(F(L, L), S(L))
+def tag_RepeatHandoff = Δ (Δ Δ (Δ Δ)) Δ  # F(F(L, S(L)), L)
+def tag_RepeatPrefix = Δ Δ (Δ Δ)  # F(L, S(L))
+def tag_Rot = Δ (Δ Δ) Δ  # F(S(L), L)
+def tag_Swap = Δ (Δ Δ) Δ  # F(S(L), L)
+def tag_Tensor = Δ (Δ (Δ Δ Δ))  # S(S(F(L, L)))
+def tag_Unapply = Δ (Δ (Δ Δ))  # S(S(S(L)))
+def tag_Unassociate = Δ (Δ Δ (Δ Δ))  # S(F(L, S(L)))
+def tag_UnitLeft = Δ (Δ (Δ Δ Δ))  # S(S(F(L, L)))
+def tag_UnitRight = Δ (Δ Δ (Δ Δ))  # S(F(L, S(L)))
+
+# --- Literal makers: S(tag_i) = Δ tag_i (zero contractions to attach payload) ---
+def mk_Associate = Δ tag_Associate
+def mk_B = Δ tag_B
+def mk_C = Δ tag_C
+def mk_Case = Δ tag_Case
+def mk_CaseEnv = Δ tag_CaseEnv
+def mk_Copy = Δ tag_Copy
+def mk_Delay = Δ tag_Delay
+def mk_Erase = Δ tag_Erase
+def mk_Eval = Δ tag_Eval
+def mk_I = Δ tag_I
+def mk_Inspect = Δ tag_Inspect
+def mk_Interchange = Δ tag_Interchange
+def mk_Join = Δ tag_Join
+def mk_Lift = Δ tag_Lift
+def mk_ObserveRoot = Δ tag_ObserveRoot
+def mk_OnLeft = Δ tag_OnLeft
+def mk_OnRight = Δ tag_OnRight
+def mk_OnStem = Δ tag_OnStem
+def mk_Partial = Δ tag_Partial
+def mk_Pop = Δ tag_Pop
+def mk_RA = Δ tag_RA
+def mk_Rebuild = Δ tag_Rebuild
+def mk_RepeatHandoff = Δ tag_RepeatHandoff
+def mk_RepeatPrefix = Δ tag_RepeatPrefix
+def mk_Rot = Δ tag_Rot
+def mk_Swap = Δ tag_Swap
+def mk_Tensor = Δ tag_Tensor
+def mk_Unapply = Δ tag_Unapply
+def mk_Unassociate = Δ tag_Unassociate
+def mk_UnitLeft = Δ tag_UnitLeft
+def mk_UnitRight = Δ tag_UnitRight
+
+# --- Unit-payload operators: F(tag_i, L) = Δ tag_i Δ ---
+def I = Δ tag_I Δ
+def Copy = Δ tag_Copy Δ
+def Lift = Δ tag_Lift Δ
+def Interchange = Δ tag_Interchange Δ
+def Eval = Δ tag_Eval Δ
+def Swap = Δ tag_Swap Δ
+def Associate = Δ tag_Associate Δ
+def Unassociate = Δ tag_Unassociate Δ
+def Pop = Δ tag_Pop Δ
+def UnitLeft = Δ tag_UnitLeft Δ
+def UnitRight = Δ tag_UnitRight Δ
+def Inspect = Δ tag_Inspect Δ
+def Rebuild = Δ tag_Rebuild Δ
+def ObserveRoot = Δ tag_ObserveRoot Δ
+
+# --- Single-payload operators (maker takes payload directly in 0 steps) ---
+def Erase = mk_Erase
+def Unapply = mk_Unapply
+def OnLeft = mk_OnLeft
+def OnRight = mk_OnRight
+def OnStem = mk_OnStem
+
+# --- Generic native currying & packed RA ---
+# Curry f -> S(F(L, f)); Curry f x = Capture(f, x) in 0 steps; Capture(f, x) y -> f (F x y)
+def Curry = Δ tag_B (Δ Δ (Δ Δ))
+# RA x -> F(L, S(x)); RA x f -> f x
+def RA = Δ tag_B (Δ mk_RA Δ)
+
+# --- Native-curried pair-payload operators: S(F(L, mk_Op)) ---
+# Each is a closed native value; applying two args triggers Capture -> mk_Op (F a b).
+def B = Δ (Δ Δ mk_B)
+def C = Δ (Δ Δ mk_C)
+def Tensor = Δ (Δ Δ mk_Tensor)
+def Join = Δ (Δ Δ mk_Join)
+def Partial = Δ (Δ Δ mk_Partial)
+def Delay = Δ (Δ Δ mk_Delay)
+
+# --- Curried 3-arg and 4-arg nested-pair operators ---
+# Rot f h g -> mk_Rot (F f (F h g)); Rot f h g x -> f (h (g x))
+norm def Rot = B Curry (B (B mk_Rot) Δ)
+# Case a b c -> mk_Case (F a (F b c))
+norm def Case = B Curry (B (B mk_Case) Δ)
+# CaseEnv e a b c -> mk_CaseEnv (F e (F a (F b c)))
+norm def CaseEnv = B (B (B Curry) (B (C B Δ) B)) (B (B mk_CaseEnv) Δ)
+
+# --- Two-clause native iteration (Repeat) ---
+# Repeat p -> F(F(F(L, S(L)), p), L); Repeat p x loops until p returns S(v)
+norm def Repeat = C (B Δ mk_RepeatPrefix) Δ

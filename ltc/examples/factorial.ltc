@@ -1,0 +1,23 @@
+# Iterative factorial over unary naturals using native `Repeat`
+# Pure point-free Δ-calculus (zero built-ins, zero lambdas).
+from std/prelude import *
+
+# fact_combine: F(acc, F(k1, k2)) -> cont (F k2 (mul acc (S k1)))
+norm def fact_combine =
+  B cont
+    (B Swap
+      (B (OnLeft (Unapply mul))
+        (B (OnLeft (OnRight succ))
+           Unassociate)))
+
+norm def fact_step =
+  B (Unapply
+      (C (C (C case_env stop)
+            (B (C B Copy) (B (B fact_combine) F)))
+         (drop2 stop)))
+    Swap
+
+norm def fact = B (loop fact_step) (C F n1)
+
+# 5! = 120
+eval fact n5

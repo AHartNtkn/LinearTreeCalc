@@ -1,0 +1,59 @@
+# Standard Library: Lists (`nil = Δ`, `cons h t = Δ h t`)
+# All traversals use native two-clause `Repeat` (zero built-ins, zero lambdas).
+from std/tags import F, I, B, C, RA, Erase, Copy, Unapply, Eval, Swap, Associate, OnLeft, OnRight, Curry
+from std/combinators import case3, case_env, erase2, drop1, stop, cont, loop
+from std/pair import snd
+from std/bool import true, false
+from std/nat import zero, succ
+
+def nil = Δ
+def cons = Δ
+
+norm def is_nil = case3 true (Erase false) (erase2 false)
+norm def head = case3 nil (Erase nil) Erase
+norm def tail = case3 nil (Erase nil) (Erase I)
+
+# length xs via Repeat on F(acc, xs)
+norm def length_step =
+  Unapply
+    (C (C (C case_env stop)
+          (drop1 stop))
+       (drop1 (B (B cont) (B F succ))))
+
+norm def length = B (loop length_step) (F zero)
+
+# rev_append xs acc -> reverse(xs) ++ acc, via Repeat on F(xs, acc)
+norm def rev_step =
+  B (Unapply
+      (C (C (C case_env stop)
+            (drop1 stop))
+         (B (B (C (B (B cont) F))) (C F))))
+    Swap
+
+norm def rev_append = Curry (loop rev_step)
+norm def reverse = C rev_append nil
+norm def append = B rev_append reverse
+
+# foldl f acc xs via Repeat on F(F(f, acc), xs)
+# fold_one: F(f, acc) -> F(f, f acc)
+norm def foldl_one =
+  B (OnRight Eval)
+    (B Associate (OnLeft Copy))
+
+norm def foldl_step =
+  Unapply
+    (C (C (C case_env (B stop snd))
+          (drop1 (B stop snd)))
+       (B (B (B cont))
+          (B (B F)
+             (B (C (B OnRight RA)) foldl_one))))
+
+norm def foldl =
+  B (B (B (loop foldl_step)))
+    (B (B F) F)
+
+# map_list f xs = reverse (foldl (\acc x -> cons (f x) acc) nil xs)
+norm def map_list =
+  B (B reverse)
+    (B (C foldl nil)
+       (C (B B (C F))))

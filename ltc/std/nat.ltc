@@ -1,0 +1,101 @@
+# Standard Library: Unary natural numbers (`0 = Δ`, `n + 1 = Δ n`)
+# All iterative operations use native two-clause `Repeat` (zero built-ins, zero lambdas).
+from std/tags import L, F, I, B, C, Erase, Copy, Unapply, Swap, Associate, Unassociate, OnLeft, OnRight, Curry
+from std/combinators import case3, case_env, erase2, drop1, drop2, stop, cont, loop
+from std/pair import snd
+from std/bool import true, false, and
+
+def zero = Δ
+def succ = Δ
+
+def n0 = Δ
+def n1 = Δ n0
+def n2 = Δ n1
+def n3 = Δ n2
+def n4 = Δ n3
+def n5 = Δ n4
+def n6 = Δ n5
+def n7 = Δ n6
+def n8 = Δ n7
+def n9 = Δ n8
+def n10 = Δ n9
+
+norm def is_zero = case3 true (Erase false) (erase2 false)
+norm def pred = case3 zero I (erase2 zero)
+
+# add a b via Repeat on state F(a, b)
+norm def add_step =
+  B (Unapply
+      (C (C (C case_env stop)
+            (B (C (B (B cont) F)) succ))
+         (drop2 stop)))
+    Swap
+
+norm def add = Curry (loop add_step)
+
+# sub a b (saturating subtraction) via Repeat on state F(a, b)
+norm def sub_step =
+  Unapply
+    (C (C (C case_env stop)
+          (B (B cont) (B F pred)))
+       (drop2 stop))
+
+norm def sub = Curry (loop sub_step)
+
+# mul a b via Repeat on state F(a, F(b, acc))
+# mul_acc_step: F(b, acc) -> F(b, add b acc)
+norm def mul_acc_step =
+  B Swap
+    (B (OnLeft (Unapply add))
+      (B Unassociate
+        (B (OnRight Swap)
+          (B Associate (OnLeft Copy)))))
+
+norm def mul_step =
+  B (Unapply
+      (C (C (C case_env (B stop snd))
+            (B (C (B (B cont) F)) mul_acc_step))
+         (drop2 (B stop snd))))
+    Swap
+
+norm def mul = Curry (B (loop mul_step) (OnRight (C F zero)))
+
+# le a b (a <= b) via Repeat on state F(a, b)
+norm def le_step_s =
+  C (C (C (C case_env (B stop (Erase false)))
+          (B (B cont) F))
+       (drop2 (B stop (Erase false))))
+
+norm def le_step =
+  B (Unapply
+      (C (C (C case_env (B stop (Erase true)))
+            le_step_s)
+         (drop2 (B stop (Erase false)))))
+    Swap
+
+norm def le = Curry (loop le_step)
+norm def lt = B le succ
+
+# eq a b via (le a b) && (le b a) using Copy on F(a, b)
+norm def eq_pair =
+  B (Unapply and)
+    (B (B (OnLeft (Unapply le)) (OnRight (B (Unapply le) Swap)))
+       Copy)
+
+norm def eq = Curry eq_pair
+
+# tree_size t: exact constructor count nu(t) for any native tree via Repeat on F(acc, stack)
+# push1 e z -> OnRight (F z) e = F(acc, F(z, rest))
+norm def size_push1 = C (B OnRight F)
+norm def size_pop =
+  C (C (C case_env cont)
+       (B (B cont) size_push1))
+    (B (B (B cont)) (B (B size_push1) size_push1))
+
+norm def size_step =
+  Unapply
+    (C (C (C case_env stop)
+          (drop1 stop))
+       (B C (B (B size_pop) (B F succ))))
+
+norm def tree_size = B (loop size_step) (B (F zero) (C F L))

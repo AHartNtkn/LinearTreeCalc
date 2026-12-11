@@ -1,0 +1,23 @@
+# Standard Library: Pairs (`F x y = Δ x y`)
+# Written purely point-free in Δ and application (zero built-ins, zero lambdas).
+from std/tags import I, B, C, Erase, Copy, Unapply, Eval, Swap, Associate, Unassociate, Tensor, OnLeft, OnRight, Curry
+
+def pair = Δ
+
+# Projections (linearly erasing the unused component)
+norm def fst = Unapply Erase
+norm def snd = Unapply (Erase I)
+
+def swap = Swap
+def assoc = Associate
+def unassoc = Unassociate
+def bimap = Tensor
+def map_fst = OnLeft
+def map_snd = OnRight
+def uncurry = Unapply
+def curry = Curry
+def dup = Copy
+def apply = Eval
+
+# fanout f g x -> F (f x) (g x)
+norm def fanout = B (B (C B Copy)) Tensor

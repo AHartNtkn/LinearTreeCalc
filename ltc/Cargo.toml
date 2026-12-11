@@ -1,0 +1,18 @@
+[package]
+name = "ltc"
+version = "0.1.0"
+edition = "2021"
+description = "Implementation of the 129-rule intrinsic-edit linear tree calculus with Catalan bijective serialization"
+
+[lib]
+name = "ltc"
+path = "src/lib.rs"
+
+[[bin]]
+name = "ltc"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
